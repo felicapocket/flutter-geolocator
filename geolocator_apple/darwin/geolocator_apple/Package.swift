@@ -22,7 +22,14 @@ let package = Package(
             ],
             publicHeadersPath: "include/geolocator_apple",
             cSettings: [
-                .headerSearchPath("include/geolocator_apple")
+                .headerSearchPath("include/geolocator_apple"),
+                // None of the apps request always-on location: none of them declare
+                // NSLocationAlwaysAndWhenInUseUsageDescription or the location background mode.
+                // Without this the plugin still compiles in requestAlwaysAuthorization, and App
+                // Store Connect reports ITMS-90683 for the missing purpose string. The CocoaPods
+                // setup defined the same macro from the Podfile post_install hook, which Swift
+                // Package Manager has no equivalent for, hence this fork.
+                .define("BYPASS_PERMISSION_LOCATION_ALWAYS", to: "1")
             ]
         )
     ]
